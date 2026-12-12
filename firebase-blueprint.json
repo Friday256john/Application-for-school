@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily student attendance entry captured by school staff.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Full name of the student."
+        },
+        "grade": {
+          "type": "string",
+          "description": "Class or grade section (e.g., Grade 6A)."
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO calendar date YYYY-MM-DD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PRESENT", "ABSENT", "LATE", "EXCUSED"],
+          "description": "Attendance status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional remarks."
+        },
+        "photoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 student photo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "studentName", "grade", "date", "status", "createdAt", "updatedAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Student tuition and school fee billing and collection record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student name."
+        },
+        "grade": {
+          "type": "string",
+          "description": "Class or grade."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["TUITION", "TRANSPORT", "LAB", "UNIFORM", "LIBRARY", "OTHER"],
+          "description": "Fee category."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total billed fee amount."
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "Amount collected so far."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date YYYY-MM-DD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PAID", "PARTIAL", "PENDING"],
+          "description": "Payment status."
+        },
+        "receiptNo": {
+          "type": "string",
+          "description": "Optional payment receipt reference."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional billing notes."
+        },
+        "photoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 student photo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "studentName", "grade", "category", "totalAmount", "paidAmount", "dueDate", "status", "createdAt", "updatedAt"]
+    },
+    "RequirementRecord": {
+      "title": "RequirementRecord",
+      "description": "School supplies, uniform, textbook, and facility requirement tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Requirement item title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["TEXTBOOKS", "UNIFORM", "LAB_SUPPLIES", "STATIONERY", "FACILITY", "OTHER"],
+          "description": "Requirement category."
+        },
+        "targetGrade": {
+          "type": "string",
+          "description": "Target grade or department."
+        },
+        "quantityNeeded": {
+          "type": "integer",
+          "description": "Required quantity."
+        },
+        "quantityFulfilled": {
+          "type": "integer",
+          "description": "Quantity received or fulfilled."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Priority level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "IN_PROGRESS", "FULFILLED"],
+          "description": "Fulfillment status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional procurement notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "title", "category", "targetGrade", "quantityNeeded", "quantityFulfilled", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "StaffRecord": {
+      "title": "StaffRecord",
+      "description": "Teaching staff and faculty record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Teacher full name."
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Staff ID code."
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department or subject area."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role or title."
+        },
+        "qualification": {
+          "type": "string",
+          "description": "Academic credentials."
+        },
+        "email": {
+          "type": "string",
+          "description": "Staff email address."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Staff phone number."
+        },
+        "room": {
+          "type": "string",
+          "description": "Assigned classroom or office."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "ON_LEAVE"],
+          "description": "Employment duty status."
+        },
+        "joinedYear": {
+          "type": "integer",
+          "description": "Year joined."
+        },
+        "photoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 staff photo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "fullName", "employeeId", "department", "role", "qualification", "email", "phone", "status", "joinedYear", "createdAt", "updatedAt"]
+    },
+    "ParentRecord": {
+      "title": "ParentRecord",
+      "description": "Parent and guardian contact directory linked to enrolled students.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "parentName": {
+          "type": "string",
+          "description": "Parent or guardian full name."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Associated student name."
+        },
+        "grade": {
+          "type": "string",
+          "description": "Student grade."
+        },
+        "relationship": {
+          "type": "string",
+          "enum": ["MOTHER", "FATHER", "GUARDIAN", "OTHER"],
+          "description": "Relationship to student."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional email address."
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address."
+        },
+        "emergencyContact": {
+          "type": "string",
+          "description": "Optional alternate emergency contact."
+        },
+        "preferredChannel": {
+          "type": "string",
+          "enum": ["PHONE", "SMS", "EMAIL"],
+          "description": "Preferred communication channel."
+        },
+        "photoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 parent portrait."
+        },
+        "childPhotoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 child portrait."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "parentName", "studentName", "grade", "relationship", "phone", "address", "preferredChannel", "createdAt", "updatedAt"]
+    },
+    "SchoolProfile": {
+      "title": "SchoolProfile",
+      "description": "School location, mission, vision, campus photos, and historical milestones.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "schoolName": {
+          "type": "string",
+          "description": "Official school name."
+        },
+        "motto": {
+          "type": "string",
+          "description": "School motto."
+        },
+        "address": {
+          "type": "string",
+          "description": "Street address of the campus."
+        },
+        "cityRegion": {
+          "type": "string",
+          "description": "City, state, and postal region."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Campus latitude coordinate."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Campus longitude coordinate."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Main office phone."
+        },
+        "email": {
+          "type": "string",
+          "description": "Main office email."
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional website URL."
+        },
+        "foundedYear": {
+          "type": "integer",
+          "description": "Founding year."
+        },
+        "principalName": {
+          "type": "string",
+          "description": "Head of school or principal name."
+        },
+        "mission": {
+          "type": "string",
+          "description": "School mission statement."
+        },
+        "vision": {
+          "type": "string",
+          "description": "School vision statement."
+        },
+        "historySummary": {
+          "type": "string",
+          "description": "Narrative history of the school."
+        },
+        "milestones": {
+          "type": "array",
+          "description": "Historical milestone entries formatted as year|title|detail."
+        },
+        "campusPhotoData": {
+          "type": "string",
+          "description": "Optional compressed Base64 campus cover photo."
+        },
+        "galleryPhotos": {
+          "type": "array",
+          "description": "Up to 4 compressed Base64 school gallery photos."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "schoolName", "motto", "address", "cityRegion", "latitude", "longitude", "phone", "email", "foundedYear", "principalName", "mission", "vision", "historySummary", "milestones", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-user daily student attendance records."
+    },
+    "/users/{userId}/fees/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeRecord" },
+      "description": "Per-user student fee invoices and collection records."
+    },
+    "/users/{userId}/requirements/{reqId}": {
+      "schema": { "$ref": "#/entities/RequirementRecord" },
+      "description": "Per-user school and classroom requirement records."
+    },
+    "/users/{userId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffRecord" },
+      "description": "Per-user teaching staff records."
+    },
+    "/users/{userId}/parents/{parentId}": {
+      "schema": { "$ref": "#/entities/ParentRecord" },
+      "description": "Per-user parent and guardian contact records."
+    },
+    "/users/{userId}/school_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "Per-user school campus location, mission, photos, and history."
+    }
+  }
+}

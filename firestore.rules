@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalPhoto(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+
+    function isValidAttendance(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 30 &&
+             data.date is string && data.date.size() >= 8 && data.date.size() <= 20 &&
+             data.status in ['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 250)) &&
+             isValidOptionalPhoto(data, 'photoData', 120000) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFee(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 30 &&
+             data.category in ['TUITION', 'TRANSPORT', 'LAB', 'UNIFORM', 'LIBRARY', 'OTHER'] &&
+             data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 1000000 &&
+             data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= data.totalAmount &&
+             data.dueDate is string && data.dueDate.size() >= 1 && data.dueDate.size() <= 25 &&
+             data.status in ['PAID', 'PARTIAL', 'PENDING'] &&
+             (!('receiptNo' in data) || (data.receiptNo is string && data.receiptNo.size() <= 40)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 250)) &&
+             isValidOptionalPhoto(data, 'photoData', 120000) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRequirement(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.category in ['TEXTBOOKS', 'UNIFORM', 'LAB_SUPPLIES', 'STATIONERY', 'FACILITY', 'OTHER'] &&
+             data.targetGrade is string && data.targetGrade.size() >= 1 && data.targetGrade.size() <= 40 &&
+             data.quantityNeeded is int && data.quantityNeeded >= 1 && data.quantityNeeded <= 100000 &&
+             data.quantityFulfilled is int && data.quantityFulfilled >= 0 && data.quantityFulfilled <= 100000 &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.status in ['PENDING', 'IN_PROGRESS', 'FULFILLED'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 250)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStaff(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.employeeId is string && data.employeeId.size() >= 1 && data.employeeId.size() <= 30 &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 60 &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 80 &&
+             data.qualification is string && data.qualification.size() >= 1 && data.qualification.size() <= 100 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.phone is string && data.phone.size() <= 30 &&
+             (!('room' in data) || (data.room is string && data.room.size() <= 40)) &&
+             data.status in ['ACTIVE', 'ON_LEAVE'] &&
+             data.joinedYear is int && data.joinedYear >= 1950 && data.joinedYear <= 2100 &&
+             isValidOptionalPhoto(data, 'photoData', 120000) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidParent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 100 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 30 &&
+             data.relationship in ['MOTHER', 'FATHER', 'GUARDIAN', 'OTHER'] &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 200 &&
+             (!('emergencyContact' in data) || (data.emergencyContact is string && data.emergencyContact.size() <= 80)) &&
+             data.preferredChannel in ['PHONE', 'SMS', 'EMAIL'] &&
+             isValidOptionalPhoto(data, 'photoData', 120000) &&
+             isValidOptionalPhoto(data, 'childPhotoData', 120000) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSchoolProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 120 &&
+             data.motto is string && data.motto.size() <= 160 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 240 &&
+             data.cityRegion is string && data.cityRegion.size() >= 1 && data.cityRegion.size() <= 100 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+             data.email is string && data.email.size() >= 1 && data.email.size() <= 120 &&
+             (!('website' in data) || (data.website is string && data.website.size() <= 160)) &&
+             data.foundedYear is int && data.foundedYear >= 1800 && data.foundedYear <= 2100 &&
+             data.principalName is string && data.principalName.size() >= 1 && data.principalName.size() <= 100 &&
+             data.mission is string && data.mission.size() >= 1 && data.mission.size() <= 1000 &&
+             data.vision is string && data.vision.size() <= 1000 &&
+             data.historySummary is string && data.historySummary.size() >= 1 && data.historySummary.size() <= 2500 &&
+             data.milestones is list && data.milestones.size() <= 15 &&
+             (data.milestones.size() == 0 || data.milestones[0] is string) &&
+             isValidOptionalPhoto(data, 'campusPhotoData', 180000) &&
+             (!('galleryPhotos' in data) || (
+               data.galleryPhotos is list && data.galleryPhotos.size() <= 4 &&
+               (data.galleryPhotos.size() == 0 || (data.galleryPhotos[0] is string && data.galleryPhotos[0].size() <= 140000))
+             )) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-SCOPED SCHOOL COLLECTIONS ---
+    match /users/{userId} {
+      // Attendance
+      match /attendance/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().keys().hasAll(['userId', 'studentName', 'grade', 'date', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentName', 'grade', 'date', 'status', 'notes', 'photoData', 'createdAt', 'updatedAt']) &&
+                         isValidAttendance(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         isValidAttendance(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'grade', 'date', 'status', 'notes', 'photoData', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      // Fees
+      match /fees/{feeId} {
+        allow get: if isOwner(userId) && isValidId(feeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(feeId) &&
+                         incoming().keys().hasAll(['userId', 'studentName', 'grade', 'category', 'totalAmount', 'paidAmount', 'dueDate', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentName', 'grade', 'category', 'totalAmount', 'paidAmount', 'dueDate', 'status', 'receiptNo', 'notes', 'photoData', 'createdAt', 'updatedAt']) &&
+                         isValidFee(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(feeId) &&
+                         isValidFee(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'grade', 'category', 'totalAmount', 'paidAmount', 'dueDate', 'status', 'receiptNo', 'notes', 'photoData', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(feeId);
+      }
+
+      // Requirements
+      match /requirements/{reqId} {
+        allow get: if isOwner(userId) && isValidId(reqId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reqId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'targetGrade', 'quantityNeeded', 'quantityFulfilled', 'priority', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'targetGrade', 'quantityNeeded', 'quantityFulfilled', 'priority', 'status', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidRequirement(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(reqId) &&
+                         isValidRequirement(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'targetGrade', 'quantityNeeded', 'quantityFulfilled', 'priority', 'status', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reqId);
+      }
+
+      // Teaching Staff
+      match /staff/{staffId} {
+        allow get: if isOwner(userId) && isValidId(staffId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'employeeId', 'department', 'role', 'qualification', 'email', 'phone', 'status', 'joinedYear', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'employeeId', 'department', 'role', 'qualification', 'email', 'phone', 'room', 'status', 'joinedYear', 'photoData', 'createdAt', 'updatedAt']) &&
+                         isValidStaff(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         isValidStaff(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'employeeId', 'department', 'role', 'qualification', 'email', 'phone', 'room', 'status', 'joinedYear', 'photoData', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(staffId);
+      }
+
+      // Parents Directory
+      match /parents/{parentId} {
+        allow get: if isOwner(userId) && isValidId(parentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(parentId) &&
+                         incoming().keys().hasAll(['userId', 'parentName', 'studentName', 'grade', 'relationship', 'phone', 'address', 'preferredChannel', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'parentName', 'studentName', 'grade', 'relationship', 'phone', 'email', 'address', 'emergencyContact', 'preferredChannel', 'photoData', 'childPhotoData', 'createdAt', 'updatedAt']) &&
+                         isValidParent(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(parentId) &&
+                         isValidParent(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'studentName', 'grade', 'relationship', 'phone', 'email', 'address', 'emergencyContact', 'preferredChannel', 'photoData', 'childPhotoData', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(parentId);
+      }
+
+      // School Profile (Location, Mission, History, Campus Photos)
+      match /school_profile/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll(['userId', 'schoolName', 'motto', 'address', 'cityRegion', 'latitude', 'longitude', 'phone', 'email', 'foundedYear', 'principalName', 'mission', 'vision', 'historySummary', 'milestones', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'schoolName', 'motto', 'address', 'cityRegion', 'latitude', 'longitude', 'phone', 'email', 'website', 'foundedYear', 'principalName', 'mission', 'vision', 'historySummary', 'milestones', 'campusPhotoData', 'galleryPhotos', 'createdAt', 'updatedAt']) &&
+                         isValidSchoolProfile(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         isValidSchoolProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['schoolName', 'motto', 'address', 'cityRegion', 'latitude', 'longitude', 'phone', 'email', 'website', 'foundedYear', 'principalName', 'mission', 'vision', 'historySummary', 'milestones', 'campusPhotoData', 'galleryPhotos', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+    }
+  }
+}
